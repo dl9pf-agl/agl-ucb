@@ -19,7 +19,8 @@ scripts/aglsetup.sh --dev -m qemux86-64
 ```
 
 `--dev` adds `kas/local/dev.yml`: the three layers are plain local directories that kas never fetches, resets or
-moves. Without `--dev`, `aglsetup.sh` warns when a layer has local changes. With plain `kas`/`kas-container`
+moves, and `KAS_CLONE_DEPTH=0` makes kas clone the other repositories in full (the history stays usable even if the
+environment asks for shallow clones). Without `--dev`, `aglsetup.sh` warns when a layer has local changes. With plain `kas`/`kas-container`
 append `kas/local/dev.yml` to the config chain.
 
 ## CI
