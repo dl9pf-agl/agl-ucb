@@ -27,7 +27,8 @@ bitbake yourself once inside, e.g. \`bitbake agl-image-minimal\`.
 
   -m, --machine MACHINE   default: qemux86-64
   -b, --builddir DIR      use DIR as the kas build directory instead of the shared build/
-  --dev                   dev mode: kas never touches the meta-agl* clones (local changes stay);
+  --dev                   dev mode: kas never touches the meta-agl* clones (local changes stay) and clones the
+                          other repositories in full (KAS_CLONE_DEPTH=0, whatever the environment says);
                           needs them cloned already, i.e. run once without --dev first
   --list-targets          list known bitbake targets and the feature(s) each one needs, then exit
   -h, --help              this message
@@ -113,6 +114,9 @@ if [ -n "$DEV" ]; then
     [ -d "$r/.git" ] || { echo "$(basename "$0"): --dev needs $r cloned: run once without --dev" >&2; exit 2; }
   done
   KASFILES="$KASFILES:kas/local/dev.yml"
+  # Dev mode keeps the history: full clones, even if the environment asks for shallow ones (KAS_CLONE_DEPTH; CI sets 1).
+  # kas-container forwards the variable into the container.
+  export KAS_CLONE_DEPTH=0
 else
   for r in meta-agl meta-agl-demo meta-agl-devel; do
     if [ -d "$r/.git" ] && { [ -n "$(git -C "$r" status --porcelain)" ] || \
